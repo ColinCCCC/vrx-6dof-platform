@@ -36,8 +36,8 @@ ros2 launch vrx_6dof_platform sim.launch.py
 # 无界面
 ros2 launch vrx_6dof_platform sim.launch.py headless:=true
 
-# 实际发送 UDP（默认 dry_run:=true）
-ros2 launch vrx_6dof_platform sim.launch.py dry_run:=false
+# 默认实际发送 UDP；只打印时加 dry_run:=true
+ros2 launch vrx_6dof_platform sim.launch.py
 
 # 指定平台地址
 ros2 launch vrx_6dof_platform sim.launch.py \

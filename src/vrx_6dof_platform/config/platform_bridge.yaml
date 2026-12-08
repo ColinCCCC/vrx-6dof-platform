@@ -13,7 +13,7 @@ deck_pose_bridge:
     platform_port: 8080   # 平台控制板 UDP 端口（CS_FI 通讯参数）
     local_port: 8080      # 本机绑定端口（接收平台自动回传）
     protocol: fbfd32       # fbfd32（平台本体，32 字节）| washout64（洗出，64 字节）
-    dry_run: true          # true：只打印/发布，不实际发 UDP
+    dry_run: false         # false：实际发 UDP；true：只打印/发布
     washout_enabled: false # 平台本体模式 = false
     shutdown: false
 

@@ -30,7 +30,7 @@ def generate_launch_description():
             default_value=os.path.join(pkg_share, 'config', 'platform_bridge.yaml'),
             description='YAML 参数文件'),
         DeclareLaunchArgument(
-            'dry_run', default_value='true',
+            'dry_run', default_value='false',
             description='true：只打印报文，不发送 UDP'),
         DeclareLaunchArgument(
             'platform_host', default_value='192.168.1.88',

@@ -45,7 +45,7 @@ def generate_launch_description():
         DeclareLaunchArgument('config_file', default_value=os.path.join(sim_dir, 'config', 'no_robot.yaml')),
         DeclareLaunchArgument('headless', default_value='false'),
         DeclareLaunchArgument('paused', default_value='false'),
-        DeclareLaunchArgument('dry_run', default_value='true'),
+        DeclareLaunchArgument('dry_run', default_value='false'),
         DeclareLaunchArgument('start_monitor', default_value='true'),
         DeclareLaunchArgument('platform_host', default_value='192.168.1.88'),
         DeclareLaunchArgument('platform_port', default_value='8080'),
