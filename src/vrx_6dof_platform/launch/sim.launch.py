@@ -1,6 +1,6 @@
 """VRX 船体/水体仿真 + 全控平台桥接（不含机械臂）。"""
 import os
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_share_directory, get_package_prefix
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
 from launch.conditions import IfCondition
@@ -26,6 +26,8 @@ def generate_launch_description():
     reference_mode = LaunchConfiguration('reference_mode')
 
     resource = ':'.join([p for p in (worlds, models, os.environ.get('GZ_SIM_RESOURCE_PATH','')) if p])
+    vrx_lib = os.path.join(get_package_prefix('vrx_gz'), 'lib')
+    plugins = ':'.join([p for p in (vrx_lib, os.environ.get('GZ_SIM_SYSTEM_PLUGIN_PATH','')) if p])
     vrx = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(get_package_share_directory('vrx_gz'), 'launch', 'competition.launch.py')),
         launch_arguments={'world': world, 'config_file': config_file,
@@ -38,6 +40,7 @@ def generate_launch_description():
                           'reference_mode': reference_mode}.items())
     return LaunchDescription([
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', resource),
+        SetEnvironmentVariable('GZ_SIM_SYSTEM_PLUGIN_PATH', plugins),
         DeclareLaunchArgument('world', default_value=os.path.join(worlds, 'vrx_smoke_test.sdf')),
         DeclareLaunchArgument('config_file', default_value=os.path.join(sim_dir, 'config', 'no_robot.yaml')),
         DeclareLaunchArgument('headless', default_value='false'),

@@ -115,9 +115,8 @@ private:
     }
 
     geometry_msgs::msg::TransformStamped tf;
-    tf.header.stamp = rclcpp::Time(
-        static_cast<int32_t>(sec), nsec,
-        this->get_clock()->get_clock_type());
+    // 使用 ROS 节点时钟，避免与 Gazebo 仿真时间混用导致 TF_OLD_DATA
+    tf.header.stamp = this->now();
     tf.header.frame_id = this->world_frame_;
     tf.child_frame_id = this->model_name_;
     tf.transform.translation.x = pos.x();
