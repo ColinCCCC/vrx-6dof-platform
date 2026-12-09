@@ -9,7 +9,7 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import UInt8MultiArray
 
-from marine_am_platform.protocol import (
+from vrx_6dof_platform.protocol import (
     STATE_TEXT, decode_packet, decode_packet_fbfd32,
 )
 

@@ -24,7 +24,7 @@ from rclpy.time import Time
 import tf2_ros
 from std_msgs.msg import Bool, Float64MultiArray, UInt8MultiArray
 
-from marine_am_platform.protocol import (
+from vrx_6dof_platform.protocol import (
     AXIS_MAP,
     decode_status,
     STATE_IDLE,

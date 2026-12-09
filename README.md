@@ -27,6 +27,7 @@ export VRX_6DOF_DIR=$PWD
 ## 启动
 
 ```bash
+./scripts/stop_sim.sh   # 启动前清理残留实例，避免多实例抢 TF
 ros2 launch vrx_6dof_platform sim.launch.py
 ```
 
