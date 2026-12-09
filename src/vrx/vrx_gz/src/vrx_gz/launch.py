@@ -249,7 +249,9 @@ def simulation(world_name, headless=False, paused=False, extra_gz_args=''):
         )
     )
 
-    return [gz_sim, monitor_sim_proc, sim_exit_event_handler]
+    # monitor_sim 在 Harmonic 下可能误判 Gazebo 未启动而触发 Shutdown；
+    # 交给用户 Ctrl-C 或 gz 自身退出处理。
+    return [gz_sim]
 
 
 def competition_bridges(world_name, competition_mode=False):

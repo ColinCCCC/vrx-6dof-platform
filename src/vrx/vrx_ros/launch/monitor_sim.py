@@ -14,24 +14,31 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import codecs
 import subprocess
 import time
 
+
+def gz_running():
+    process = subprocess.Popen(
+        ['pgrep', '-f', 'gz sim'],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL)
+    stdout = process.communicate()[0]
+    return bool(stdout.strip())
+
+
 def monitor_sim():
-    # wait a few secs before starting to pgrep for process
-    time.sleep(10)
-    quit = False
-    # monitor gazebo process until it exits
-    while not quit:
-        time.sleep(1)
-        process = subprocess.Popen(['pgrep', '-f', 'gz sim -v 4'],
-                                   stdout=subprocess.PIPE,
-                                   stderr=subprocess.PIPE)
-        stdout = process.communicate()[0]
-        str_output = codecs.getdecoder('unicode_escape')(stdout)[0]
-        if len(str_output) == 0:
-            quit = True
+    # Gazebo 启动可能较慢，先等它出现，再监控退出。
+    deadline = time.time() + 120.0
+    while time.time() < deadline:
+        if gz_running():
+            break
+        time.sleep(1.0)
+    else:
+        return
+
+    while gz_running():
+        time.sleep(1.0)
 
 
 if __name__ == '__main__':
