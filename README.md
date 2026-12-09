@@ -63,6 +63,40 @@ ros2 launch vrx_6dof_platform sim.launch.py   wave_gain:=0.8 wave_period:=1.0   
 
 由 `wave_publisher` 节点每秒重发到 `/vrx/wavefield/parameters`，无需再手动 `gz topic`。
 
+### 波浪预设
+
+以下命令默认 `dry_run:=false`，会实际向平台发送 UDP；未接平台时加 `dry_run:=true`。
+
+缓浪（默认）：
+
+```bash
+ros2 launch vrx_6dof_platform sim.launch.py \
+  wave_gain:=0.3 wave_period:=2.0 \
+  wave_steepness:=0.0 wave_direction:=0.8
+```
+
+中浪：
+
+```bash
+ros2 launch vrx_6dof_platform sim.launch.py \
+  wave_gain:=0.6 wave_period:=1.3 \
+  wave_steepness:=0.15 wave_direction:=0.8
+```
+
+急浪：
+
+```bash
+ros2 launch vrx_6dof_platform sim.launch.py \
+  wave_gain:=1.0 wave_period:=0.9 \
+  wave_steepness:=0.3 wave_direction:=0.8
+```
+
+| 预设 | gain | period | steepness | 适用 |
+| --- | --- | --- | --- | --- |
+| 缓浪 | 0.3 | 2.0 s | 0.0 | 常规验证、平台联动 |
+| 中浪 | 0.6 | 1.3 s | 0.15 | 补偿算法中等强度测试 |
+| 急浪 | 1.0 | 0.9 s | 0.3 | 高动态、极限工况测试 |
+
 ## 接口
 
 | 接口 | 说明 |
