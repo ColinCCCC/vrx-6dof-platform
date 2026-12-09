@@ -34,6 +34,7 @@
 #include <sdf/Element.hh>
 
 #include "gz/sim/components/Name.hh"
+#include "gz/sim/components/Visual.hh"
 #include "gz/sim/components/SourceFilePath.hh"
 #include "gz/sim/rendering/Events.hh"
 #include "gz/sim/rendering/RenderUtil.hh"
@@ -220,8 +221,39 @@ void WaveVisual::Configure(const sim::Entity &_entity,
     }
   }
 
-  this->dataPtr->entity = _entity;
-  auto nameComp = _ecm.Component<sim::components::Name>(_entity);
+  // 插件挂在 model 上时，查找模型内的水面 visual。
+  sim::Entity visualEntity = sim::kNullEntity;
+  if (_ecm.Component<sim::components::Visual>(_entity))
+  {
+    visualEntity = _entity;
+  }
+  else
+  {
+    sim::Entity firstVisual = sim::kNullEntity;
+    _ecm.Each<sim::components::Visual, sim::components::Name>(
+        [&](const sim::Entity &_e,
+            const sim::components::Visual *,
+            const sim::components::Name *_name) -> bool
+        {
+          if (_name->Data() == "wave_visual")
+          {
+            visualEntity = _e;
+            return false;
+          }
+          if (firstVisual == sim::kNullEntity)
+            firstVisual = _e;
+          return true;
+        });
+    if (visualEntity == sim::kNullEntity)
+      visualEntity = firstVisual;
+  }
+  if (visualEntity == sim::kNullEntity)
+  {
+    gzerr << "WaveVisual: no water visual found" << std::endl;
+    return;
+  }
+  this->dataPtr->entity = visualEntity;
+  auto nameComp = _ecm.Component<sim::components::Name>(visualEntity);
   this->dataPtr->visualName = nameComp->Data();
 
   // connect to the SceneUpdate event
