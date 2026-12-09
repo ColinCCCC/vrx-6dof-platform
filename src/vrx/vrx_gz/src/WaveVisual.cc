@@ -18,6 +18,7 @@
 #include <gz/msgs/param.pb.h>
 
 #include <chrono>
+#include <limits>
 #include <list>
 #include <mutex>
 #include <string>
@@ -89,6 +90,9 @@ class vrx::WaveVisualPrivate
 
   /// \brief Indicate whether the shader params have been set or not
   public: bool paramsSet = false;
+  public: bool shaderLogged = false;
+  public: bool updateLogged = false;
+  public: bool lookupLogged = false;
 
   /// \brief Shader param. Recale x and y components of normals.
   public: float rescale = 0.5f;
@@ -285,6 +289,12 @@ void WaveVisual::PreUpdate(
 //////////////////////////////////////////////////
 void WaveVisualPrivate::OnUpdate()
 {
+  if (!this->updateLogged)
+  {
+    gzmsg << "WaveVisual: OnUpdate visualName=[" << this->visualName
+          << "] entity=" << this->entity << std::endl;
+    this->updateLogged = true;
+  }
   if (this->visualName.empty())
     return;
 
@@ -311,8 +321,12 @@ void WaveVisualPrivate::OnUpdate()
         // RenderUti stores gazebo-entity user data as int
         // \todo(anyone) Change this to uint64_t in Gazebo H?
         auto variant = n->UserData("gazebo-entity");
-        const uint64_t *value = std::get_if<uint64_t>(&variant);
-        if (value && *value == static_cast<uint64_t>(this->entity))
+        uint64_t entityId = std::numeric_limits<uint64_t>::max();
+        if (auto value = std::get_if<uint64_t>(&variant))
+          entityId = *value;
+        else if (auto ivalue = std::get_if<int>(&variant))
+          entityId = static_cast<uint64_t>(*ivalue);
+        if (entityId == static_cast<uint64_t>(this->entity))
         {
           this->visual = std::dynamic_pointer_cast<rendering::Visual>(n);
           break;
@@ -324,7 +338,22 @@ void WaveVisualPrivate::OnUpdate()
   }
 
   if (!this->visual)
+  {
+    if (!this->lookupLogged)
+    {
+      gzmsg << "WaveVisual: no render visual for entity=" << this->entity
+            << " name=[" << this->visualName << "]" << std::endl;
+      this->lookupLogged = true;
+    }
     return;
+  }
+
+  if (!this->shaderLogged)
+  {
+    gzmsg << "WaveVisual: found visual [" << this->visualName
+          << "] entity=" << this->entity << std::endl;
+    this->shaderLogged = true;
+  }
 
   // get the material and set shaders
   if (!this->material)
@@ -335,6 +364,9 @@ void WaveVisualPrivate::OnUpdate()
     this->visual->SetMaterial(mat);
     scene->DestroyMaterial(mat);
     this->material = this->visual->Material();
+    gzmsg << "WaveVisual: shader applied to [" << this->visualName
+          << "] vs=" << this->vertexShaderUri
+          << " fs=" << this->fragmentShaderUri << std::endl;
   }
 
   if (!this->material)
