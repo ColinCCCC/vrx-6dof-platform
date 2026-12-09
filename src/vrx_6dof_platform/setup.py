@@ -15,5 +15,6 @@ setup(
     entry_points={'console_scripts':[
         'deck_pose_bridge = vrx_6dof_platform.deck_pose_bridge:main',
         'command_monitor = vrx_6dof_platform.command_monitor:main',
+        'wave_publisher = vrx_6dof_platform.wave_publisher:main',
     ]},
 )

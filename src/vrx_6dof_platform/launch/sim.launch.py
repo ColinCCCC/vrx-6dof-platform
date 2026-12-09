@@ -6,6 +6,7 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetE
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
 
@@ -24,6 +25,10 @@ def generate_launch_description():
     source_frame = LaunchConfiguration('source_frame')
     deck_frame = LaunchConfiguration('deck_frame')
     reference_mode = LaunchConfiguration('reference_mode')
+    wave_gain = LaunchConfiguration('wave_gain')
+    wave_period = LaunchConfiguration('wave_period')
+    wave_steepness = LaunchConfiguration('wave_steepness')
+    wave_direction = LaunchConfiguration('wave_direction')
 
     resource = ':'.join([p for p in (worlds, models, os.environ.get('GZ_SIM_RESOURCE_PATH','')) if p])
     vrx_lib = os.path.join(get_package_prefix('vrx_gz'), 'lib')
@@ -38,6 +43,17 @@ def generate_launch_description():
                           'platform_host': platform_host, 'platform_port': platform_port,
                           'source_frame': source_frame, 'deck_frame': deck_frame,
                           'reference_mode': reference_mode}.items())
+    wave_node = Node(
+        package='vrx_6dof_platform',
+        executable='wave_publisher',
+        output='screen',
+        parameters=[{
+            'gain': ParameterValue(wave_gain, value_type=float),
+            'period': ParameterValue(wave_period, value_type=float),
+            'steepness': ParameterValue(wave_steepness, value_type=float),
+            'direction': ParameterValue(wave_direction, value_type=float),
+        }],
+    )
     return LaunchDescription([
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', resource),
         SetEnvironmentVariable('GZ_SIM_SYSTEM_PLUGIN_PATH', plugins),
@@ -52,5 +68,9 @@ def generate_launch_description():
         DeclareLaunchArgument('source_frame', default_value='vrx_smoke_test'),
         DeclareLaunchArgument('deck_frame', default_value='marine_am_boat'),
         DeclareLaunchArgument('reference_mode', default_value='detrend'),
-        vrx, bridge,
+        DeclareLaunchArgument('wave_gain', default_value='0.3'),
+        DeclareLaunchArgument('wave_period', default_value='2.0'),
+        DeclareLaunchArgument('wave_steepness', default_value='0.0'),
+        DeclareLaunchArgument('wave_direction', default_value='0.8'),
+        vrx, bridge, wave_node,
     ])

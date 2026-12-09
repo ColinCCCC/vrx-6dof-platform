@@ -44,6 +44,24 @@ ros2 launch vrx_6dof_platform sim.launch.py \
   platform_host:=192.168.1.88 platform_port:=8080
 ```
 
+
+## 波浪参数
+
+`sim.launch.py` 直接支持：
+
+```bash
+ros2 launch vrx_6dof_platform sim.launch.py   wave_gain:=0.8 wave_period:=1.0   wave_steepness:=0.2 wave_direction:=0.0
+```
+
+| 参数 | 默认 | 含义 |
+| --- | --- | --- |
+| `wave_gain` | 0.3 | 波浪幅值/强度 |
+| `wave_period` | 2.0 s | 波浪周期，越小越急 |
+| `wave_steepness` | 0.0 | 波陡 |
+| `wave_direction` | 0.8 | 波浪方向（rad） |
+
+由 `wave_publisher` 节点每秒重发到 `/vrx/wavefield/parameters`，无需再手动 `gz topic`。
+
 ## 接口
 
 | 接口 | 说明 |
