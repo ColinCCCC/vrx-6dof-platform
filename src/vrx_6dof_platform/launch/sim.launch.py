@@ -29,6 +29,7 @@ def generate_launch_description():
     wave_period = LaunchConfiguration('wave_period')
     wave_steepness = LaunchConfiguration('wave_steepness')
     wave_direction = LaunchConfiguration('wave_direction')
+    extra_model_path = LaunchConfiguration('extra_model_path')
 
     resource = ':'.join([p for p in (worlds, models, os.environ.get('GZ_SIM_RESOURCE_PATH','')) if p])
     vrx_lib = os.path.join(get_package_prefix('vrx_gz'), 'lib')
@@ -55,7 +56,9 @@ def generate_launch_description():
         }],
     )
     return LaunchDescription([
+        DeclareLaunchArgument('extra_model_path', default_value=''),
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', resource),
+        SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', [extra_model_path, ':', resource]),
         SetEnvironmentVariable('GZ_SIM_SYSTEM_PLUGIN_PATH', plugins),
         DeclareLaunchArgument('world', default_value=os.path.join(worlds, 'vrx_smoke_test.sdf')),
         DeclareLaunchArgument('config_file', default_value=os.path.join(sim_dir, 'config', 'no_robot.yaml')),

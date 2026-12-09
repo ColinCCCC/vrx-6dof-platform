@@ -24,6 +24,17 @@ source install/setup.bash
 export VRX_6DOF_DIR=$PWD
 ```
 
+
+## 船体模型边界
+
+`worlds/models/marine_am_boat` 只包含船体、压载和浮筒，**不包含机械臂**。
+需要带机械臂的模型时，用 `extra_model_path` 指向外部模型目录，优先级高于内置模型：
+
+```bash
+ros2 launch vrx_6dof_platform sim.launch.py \
+  extra_model_path:=/path/to/models
+```
+
 ## 启动
 
 ```bash
